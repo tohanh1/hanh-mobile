@@ -1,5 +1,3 @@
-const CACHE='hanh-mobile-shell-v2-1';
-const SHELL=['./','./index.html','./manifest.webmanifest'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hanh-mobile-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const url=new URL(event.request.url),scope=new URL(self.registration.scope);if(event.request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).then(response=>response.ok?response:Promise.reject()).catch(()=>caches.match(new URL('index.html',scope).href)));return;}if(!['index.html','manifest.webmanifest'].some(p=>url.href===new URL(p,scope).href))return;event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request)));});
+// Gỡ service worker của bản cũ để máy đã cài nhận bản mới
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('hanh-mobile-shell-')).map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));
